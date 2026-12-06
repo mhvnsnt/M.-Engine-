@@ -1,0 +1,37 @@
+# CircleCI backup for mhvnsnt/M.-Engine- — PARALLEL backup, NOT automatic failover.
+# GitHub Actions free minutes are exhausted (100% used, Dec 4, 2026). CircleCI
+# Free (30,000 credits/mo) runs the same checks as a SECOND system; it does
+# NOT take over automatically when GitHub Actions dies.
+# Mirrors the check commands from: .github/workflows/android.yml, .github/workflows/build.yml, .github/workflows/m_engine_ci.yml
+# Connecting this repo needs the CircleCI org + GitHub OAuth tap (Mars).
+# GitHub Actions steps used by the source workflow(s) (not replicated here — the commands above are the check itself):
+#   - actions/cache@v3
+#   - actions/checkout@v4
+#   - actions/setup-java@v3
+#   - actions/setup-java@v4
+#   - actions/upload-artifact@v4
+#   - android-actions/setup-android@v2
+#   - gradle/actions/setup-gradle@v3
+#   - reactivecircus/android-emulator-runner@v2
+#   - wzieba/Firebase-Distribution-Github-Action@v1
+version: 2.1
+jobs:
+  checks:
+    docker:
+      - image: cimg/android:2024.01
+    steps:
+      - checkout
+      - run: |
+          if [ -f "debug.keystore.base64" ]; then
+          base64 -d debug.keystore.base64 > debug.keystore
+          fi
+      - run: gradle assembleDebug
+      - run: gradle assembleRelease --console=plain || ./gradlew assembleRelease
+      - run: ./gradlew lintDebug detekt
+      - run: ./gradlew testDebugUnitTest
+      - run: ./gradlew assembleDebug
+workflows:
+  version: 2
+  checks:
+    jobs:
+      - checks
