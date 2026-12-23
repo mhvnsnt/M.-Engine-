@@ -5,7 +5,7 @@ plugins {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
-    implementation("org.xerial:sqlite-jdbc:3.42.0.0")
+    implementation("org.xerial:sqlite-jdbc:3.55.0.0")
     implementation("org.postgresql:postgresql:42.6.0")
     implementation("com.google.code.gson:gson:2.10.1")
     
